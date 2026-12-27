@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Happy 18th Birthday, DAKU 🌸 · 22 · 12</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', '"Playfair Display"', 'Georgia', 'serif'],
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            script: ['"Caveat"', 'cursive'],
+          },
+          colors: {
+            midnight: '#0f0c1d',
+            plum: '#261838',
+            rose: '#6b3859',
+            dusty: '#d998ad',
+            champagne: '#f5dec2',
+            goldsoft: '#f8d89c',
+            cream: '#fff6f0',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --sky-top: #0b0917;
+      --sky-mid: #1a1430;
+      --sky-low: #3d2446;
+      --sky-horizon: #73445f;
+      --horizon-glow: rgba(245, 200, 170, 0.24);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-color: #0b0917;
+      color: #fff6f0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    /* Stage-reactive Makoto Shinkai twilight sky */
+    #sky-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        var(--sky-top) 0%,
+        var(--sky-mid) 38%,
+        var(--sky-low) 70%,
+        var(--sky-horizon) 100%
+      );
+      transition: background 1.2s ease, filter 1.2s ease;
+    }
+
+    #horizon-bloom {
+      position: fixed;
+      left: 50%;
+      bottom: -8%;
+      transform: translateX(-50%);
+      width: 140vw;
+      height: 55vh;
+      background: radial-gradient(
+        ellipse at 50% 80%,
+        var(--horizon-glow) 0%,
+        rgba(217, 152, 173, 0.14) 38%,
+        transparent 72%
+      );
+      pointer-events: none;
+      z-index: 1;
+      transition: all 1.2s ease;
+    }
+
+    body[data-stage="0"] { --sky-top: #090814; --sky-mid: #16112b; --sky-low: #321e3f; --sky-horizon: #633a58; --horizon-glow: rgba(235, 195, 170, 0.2); }
+    body[data-stage="1"] { --sky-top: #0f0b1d; --sky-mid: #23183b; --sky-low: #532c52; --sky-horizon: #8d526b; --horizon-glow: rgba(248, 210, 165, 0.3); }
+    body[data-stage="2"] { --sky-top: #0b0d22; --sky-mid: #1b1d44; --sky-low: #422c5c; --sky-horizon: #7a4b6d; --horizon-glow: rgba(220, 215, 255, 0.24); }
+    body[data-stage="3"] { --sky-top: #130c22; --sky-mid: #29183c; --sky-low: #5b3154; --sky-horizon: #9c5b72; --horizon-glow: rgba(248, 212, 172, 0.34); }
+    body[data-stage="4"] { --sky-top: #170f24; --sky-mid: #331c42; --sky-low: #6d3857; --sky-horizon: #b56a76; --horizon-glow: rgba(255, 214, 158, 0.42); }
+    body[data-stage="5"] { --sky-top: #190e22; --sky-mid: #341a38; --sky-low: #672d4c; --sky-horizon: #9e4f63; --horizon-glow: rgba(240, 175, 168, 0.3); }
+    body[data-stage="6"] { --sky-top: #1c1025; --sky-mid: #3a1f41; --sky-low: #753b57; --sky-horizon: #bd6e76; --horizon-glow: rgba(252, 214, 176, 0.38); }
+    body[data-stage="7"] { --sky-top: #26152b; --sky-mid: #532a46; --sky-low: #9d5466; --sky-horizon: #e3a78a; --horizon-glow: rgba(255, 224, 178, 0.58); }
+
+    #atmosphere-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    #silhouette-scene {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: clamp(165px, 31vh, 320px);
+      pointer-events: none;
+      z-index: 3;
+      overflow: hidden;
+    }
+
+    #vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      background: radial-gradient(
+        ellipse at 50% 45%,
+        transparent 52%,
+        rgba(8, 5, 16, 0.42) 84%,
+        rgba(6, 4, 12, 0.72) 100%
+      );
+    }
+
+    /* Smooth SVG pose morphing */
+    .pose-part {
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+      transform-box: fill-box;
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .char-breathe {
+      animation: floatSoft 4.6s ease-in-out infinite;
+    }
+
+    @keyframes twinkleCity {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 0.95; }
+    }
+    .city-light {
+      animation: twinkleCity 3.5s ease-in-out infinite;
+    }
+
+    /* Frosted glass UI */
+    .glass-card {
+      background: rgba(20, 14, 30, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(245, 222, 194, 0.24);
+      box-shadow:
+        0 20px 60px rgba(6, 3, 14, 0.55),
+        inset 0 1px 0 rgba(255, 246, 240, 0.16);
+    }
+
+    .stage {
+      display: none;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .stage.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .glow-btn {
+      background: linear-gradient(135deg, rgba(248, 216, 156, 0.95), rgba(235, 178, 188, 0.92));
+      color: #241328;
+      box-shadow: 0 8px 26px rgba(245, 198, 165, 0.3);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .glow-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(245, 198, 165, 0.45);
+    }
+
+    .subtle-btn {
+      background: rgba(245, 222, 194, 0.08);
+      border: 1px solid rgba(245, 222, 194, 0.28);
+      color: #fff2e8;
+      transition: all 0.22s ease;
+    }
+    .subtle-btn:hover {
+      background: rgba(245, 222, 194, 0.16);
+    }
+
+    /* Candle flame */
+    @keyframes flicker {
+      0%, 100% { transform: translateX(-50%) scale(1) rotate(-1.5deg); opacity: 1; }
+      50% { transform: translateX(-50%) scale(1.06, 0.95) rotate(2deg); opacity: 0.92; }
+    }
+    .candle-flame {
+      animation: flicker 0.95s ease-in-out infinite;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .candle-flame.out {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.1);
+      animation: none;
+    }
+
+    /* Wish stars */
+    .star-card {
+      background: rgba(24, 16, 36, 0.5);
+      border: 1px solid rgba(245, 222, 194, 0.22);
+      transition: all 0.4s ease;
+    }
+    .star-card.opened {
+      background: linear-gradient(135deg, rgba(248, 216, 156, 0.2), rgba(217, 152, 173, 0.16));
+      border-color: rgba(248, 216, 156, 0.65);
+    }
+
+    /* Envelope */
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .envelope-open .envelope-flap {
+      transform: rotateX(175deg);
+    }
+    .envelope-open .wax-seal-btn {
+      transform: translate(-50%, -50%) scale(1.4);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .wax-seal-btn {
+      transition: transform 0.4s ease, opacity 0.4s ease;
+    }
+
+    .letter-scroll::-webkit-scrollbar { width: 5px; }
+    .letter-scroll::-webkit-scrollbar-thumb {
+      background: rgba(245, 222, 194, 0.28);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body data-stage="0" class="relative min-h-[100dvh] flex flex-col justify-between selection:bg-goldsoft/30 selection:text-cream">
+
+  <!-- Background Layers (strictly pointer-events: none) -->
+  <div id="sky-backdrop"></div>
+  <div id="horizon-bloom"></div>
+  <canvas id="atmosphere-canvas"></canvas>
+
+  <!-- Animated Boy & Girl Rooftop Silhouettes with Stage-by-Stage Pose Morphing -->
+  <div id="silhouette-scene" aria-hidden="true">
+    <svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice" class="w-full h-full">
+      <defs>
+        <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#170f21" />
+          <stop offset="100%" stop-color="#09060e" />
+        </linearGradient>
+        <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffe7b3" stop-opacity="0.92" />
+          <stop offset="45%" stop-color="#f5b97d" stop-opacity="0.35" />
+          <stop offset="100%" stop-color="#f5b97d" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <!-- Skyline -->
+      <g fill="#1b1128" opacity="0.82">
+        <rect x="0" y="218" width="55" height="82" />
+        <rect x="52" y="196" width="44" height="104" />
+        <rect x="100" y="226" width="60" height="74" />
+        <rect x="160" y="205" width="42" height="95" />
+        <rect x="206" y="224" width="68" height="76" />
+        <rect x="700" y="220" width="52" height="80" />
+        <rect x="752" y="198" width="44" height="102" />
+        <rect x="802" y="216" width="64" height="84" />
+        <rect x="866" y="192" width="48" height="108" />
+        <rect x="916" y="212" width="84" height="88" />
+      </g>
+      <g fill="#f8d89c">
+        <circle class="city-light" cx="68" cy="210" r="1.4" />
+        <circle class="city-light" cx="174" cy="220" r="1.2" style="animation-delay:0.8s" />
+        <circle class="city-light" cx="768" cy="212" r="1.3" style="animation-delay:1.3s" />
+        <circle class="city-light" cx="884" cy="208" r="1.4" style="animation-delay:0.4s" />
+      </g>
+
+      <!-- Sky lantern (visible/lifted in stage 4) -->
+      <g id="svg-lantern" class="pose-part" style="transform: translate(0px, 0px);">
+        <circle cx="566" cy="205" r="46" fill="url(#lanternGlow)" />
+        <rect x="558" y="195" width="16" height="18" rx="3" fill="#ffe8b8" stroke="#2c1828" stroke-width="1.5" />
+      </g>
+
+      <!-- Boy Silhouette Group -->
+      <g id="boy-silhouette" class="char-breathe">
+        <g id="boy-body" class="pose-part">
+          <circle cx="468" cy="158" r="13.5" fill="#130b1c" />
+          <path d="M453,155 C454,143 466,139 478,144 C483,147 485,153 482,159 C476,153 467,151 458,155 Z" fill="#130b1c" />
+          <path d="M452,188 C454,178 461,173 468,173 C477,173 484,179 486,190 L489,224 L450,224 Z" fill="#130b1c" />
+        </g>
+        <!-- Boy Arm -->
+        <path id="boy-arm" class="pose-part" d="M478,186 L496,204 L506,202" fill="none" stroke="#130b1c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- Boy Legs -->
+        <g id="boy-legs" class="pose-part">
+          <rect x="455" y="222" width="10" height="44" rx="4" fill="#130b1c" />
+          <rect x="471" y="222" width="10" height="44" rx="4" fill="#130b1c" />
+        </g>
+      </g>
+
+      <!-- Girl Silhouette Group -->
+      <g id="girl-silhouette" class="char-breathe" style="animation-delay:0.6s">
+        <g id="girl-body" class="pose-part">
+          <circle cx="514" cy="169" r="12" fill="#130b1c" />
+          <path id="girl-hair" class="pose-part" d="M519,161 C534,162 548,169 564,169 C549,179 532,183 518,177 Z" fill="#130b1c" />
+          <path d="M501,192 C503,184 508,181 514,181 C521,181 526,185 528,194 L534,236 L495,236 Z" fill="#130b1c" />
+        </g>
+        <!-- Girl Arm -->
+        <path id="girl-arm" class="pose-part" d="M504,194 L492,212 L484,214" fill="none" stroke="#130b1c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- Girl Legs -->
+        <g id="girl-legs" class="pose-part">
+          <rect x="503" y="234" width="8" height="34" rx="3.5" fill="#130b1c" />
+          <rect x="516" y="234" width="8" height="34" rx="3.5" fill="#130b1c" />
+        </g>
+      </g>
+
+      <!-- Rooftop Railing & Ground -->
+      <line x1="0" y1="244" x2="1000" y2="244" stroke="#1b1128" stroke-width="3" />
+      <path d="M0,258 Q260,240 500,254 T1000,248 L1000,300 L0,300 Z" fill="url(#groundGrad)" />
+    </svg>
+  </div>
+
+  <div id="vignette"></div>
+
+  <!-- Top Progress Dots & Pose Caption -->
+  <header class="relative z-20 w-full px-3 pt-4 pb-1 flex flex-col items-center">
+    <div class="glass-card rounded-full px-3 py-2 flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full">
+      <button type="button" data-dot="0" class="stage-dot w-2.5 h-2.5 rounded-full bg-champagne cursor-pointer"></button>
+      <button type="button" data-dot="1" class="stage-dot w-2.5 h-2.5 rounded-full bg-champagne/30 cursor-pointer"></button>
+      <button type="button" data-dot="2" class="stage-dot w-2.5 h-2.5 rounded-full bg-champagne/30 cursor-pointer"></button>
+      <button type="button" data-dot="3" class="stage-dot w-2.5 h-2.5 rounded-full bg-champagne/30 cursor-pointer"></button>
+      <button type="button" data-dot="4" class="stage-dot w-2.5 h-2.5 rounded-full bg-champagne/30 cursor-pointer"></button>
+      <button type="button" data-dot="5" class="stage-dot w-2.5 h-2.5 rounded-full bg-champagne/30 cursor-pointer"></button>
+      <button type="button" data-dot="6" class="stage-dot w-2.5 h-2.5 rounded-full bg-champagne/30 cursor-pointer"></button>
+      <button type="button" data-dot="7" class="stage-dot w-2.5 h-2.5 rounded-full bg-champagne/30 cursor-pointer"></button>
+    </div>
+    <div class="mt-2 flex flex-wrap items-center justify-center gap-2 text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-champagne/75">
+      <span id="stage-caption">22 · 12 · Midnight → Now</span>
+      <span class="opacity-40">•</span>
+      <span id="pose-caption" class="text-goldsoft/90 normal-case tracking-normal font-script text-sm">Sitting on ledge dangling legs · knees tucked looking up</span>
+    </div>
+  </header>
+
+  <!-- Main UI Container (z-index: 20, generous bottom padding & safe-area insets) -->
+  <main class="relative z-20 flex-1 w-full flex items-center justify-center px-4 pt-2 pb-[calc(7.5rem+env(safe-area-inset-bottom))]">
+
+    <!-- Stage 0: Midnight -> Now -->
+    <section id="stage-0" class="stage active flex-col items-center justify-center w-full max-w-xl text-center">
+      <div class="glass-card rounded-3xl px-6 py-9 sm:px-10 sm:py-11 w-full">
+        <p class="text-[11px] uppercase tracking-[0.26em] text-goldsoft mb-3">22 · 12 00:00 → 27 · 12</p>
+        <h1 class="font-serif font-semibold text-cream leading-tight mb-2" style="font-size: clamp(2.1rem, 5vw, 3.35rem);">
+          Happy 18th, DAKU 🌸
+        </h1>
+        <p class="font-script text-2xl sm:text-3xl text-champagne mb-4">Mridula · Gowri Krishna</p>
+        <p class="text-champagne/85 leading-relaxed max-w-md mx-auto mb-7" style="font-size: clamp(0.92rem, 2.2vw, 1.05rem);">
+          I wished you at 00:00 on the 22nd—I just took a little longer to finish building this for you.
+        </p>
+        <div class="flex items-center justify-center gap-3">
+          <button type="button" data-go="1" class="glow-btn rounded-full px-8 py-3 text-sm sm:text-base font-semibold cursor-pointer">
+            Begin →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage 1: Interactive "18" Candle -->
+    <section id="stage-1" class="stage flex-col items-center justify-center w-full max-w-xl text-center">
+      <div class="glass-card rounded-3xl px-6 py-9 sm:px-10 sm:py-11 w-full">
+        <p class="text-[11px] uppercase tracking-[0.24em] text-champagne/75 mb-2">Stage 1 · Make a Wish</p>
+        <h2 class="font-serif text-cream mb-5" style="font-size: clamp(1.85rem, 4.5vw, 2.6rem);">Stepping into 18</h2>
+
+        <button id="candle-btn" type="button" class="group relative mx-auto my-2 flex flex-col items-center cursor-pointer select-none">
+          <div class="relative flex items-end justify-center gap-12 h-14 mb-1">
+            <div class="candle-flame w-5 h-10 rounded-full" style="background: radial-gradient(circle at 50% 72%, #fffbe0 0%, #f8d89c 45%, #f29a72 80%, transparent 100%);"></div>
+            <div class="candle-flame w-5 h-10 rounded-full" style="background: radial-gradient(circle at 50% 72%, #fffbe0 0%, #f8d89c 45%, #f29a72 80%, transparent 100%); animation-delay:0.15s;"></div>
+          </div>
+          <div class="px-8 py-2 rounded-2xl border border-champagne/40 bg-champagne/15">
+            <span class="font-display font-bold text-6xl sm:text-7xl tracking-[0.14em] text-cream pl-2">18</span>
+          </div>
+        </button>
+
+        <p id="candle-hint" class="text-sm text-champagne/85 italic mt-5 mb-6">
+          Tap the 18 candles to blow them out.
+        </p>
+
+        <div class="flex items-center justify-center gap-3">
+          <button type="button" data-go="0" class="subtle-btn rounded-full px-5 py-2.5 text-sm cursor-pointer">← Back</button>
+          <button type="button" data-go="2" class="glow-btn rounded-full px-7 py-2.5 text-sm font-semibold cursor-pointer">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage 2: Constellation Connect -->
+    <section id="stage-2" class="stage flex-col items-center justify-center w-full max-w-2xl text-center">
+      <div class="glass-card rounded-3xl px-6 py-8 sm:px-9 sm:py-10 w-full">
+        <p class="text-[11px] uppercase tracking-[0.24em] text-champagne/75 mb-2">Constellation Connect</p>
+        <h2 class="font-serif text-cream mb-2" style="font-size: clamp(1.75rem, 4vw, 2.4rem);">Little Things About You</h2>
+        <p id="constellation-status" class="text-xs sm:text-sm text-champagne/75 mb-5">Tap each star to connect the sky.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left mb-6">
+          <button type="button" class="const-node star-card rounded-2xl p-4 cursor-pointer" data-trait="Effortlessly warm without even trying">
+            <span class="text-goldsoft mr-2">✦</span><span class="text-sm text-cream">Star I · Warmth</span>
+          </button>
+          <button type="button" class="const-node star-card rounded-2xl p-4 cursor-pointer" data-trait="My favorite little menace & loudest laugh">
+            <span class="text-goldsoft mr-2">✦</span><span class="text-sm text-cream">Star II · Menace</span>
+          </button>
+          <button type="button" class="const-node star-card rounded-2xl p-4 cursor-pointer" data-trait="Sharp mind, impossibly soft heart">
+            <span class="text-goldsoft mr-2">✦</span><span class="text-sm text-cream">Star III · Balance</span>
+          </button>
+          <button type="button" class="const-node star-card rounded-2xl p-4 cursor-pointer" data-trait="Always home in my heart, even from afar">
+            <span class="text-goldsoft mr-2">✦</span><span class="text-sm text-cream">Star IV · Home</span>
+          </button>
+        </div>
+
+        <p id="constellation-readout" class="font-script text-2xl text-goldsoft min-h-[2rem] mb-5"></p>
+
+        <div class="flex items-center justify-center gap-3">
+          <button type="button" data-go="1" class="subtle-btn rounded-full px-5 py-2.5 text-sm cursor-pointer">← Back</button>
+          <button type="button" data-go="3" class="glow-btn rounded-full px-7 py-2.5 text-sm font-semibold cursor-pointer">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage 3: Four Wish Stars -->
+    <section id="stage-3" class="stage flex-col items-center justify-center w-full max-w-2xl text-center">
+      <div class="glass-card rounded-3xl px-6 py-8 sm:px-9 sm:py-10 w-full">
+        <p class="text-[11px] uppercase tracking-[0.24em] text-champagne/75 mb-2">Four Wish Stars</p>
+        <h2 class="font-serif text-cream mb-1" style="font-size: clamp(1.75rem, 4vw, 2.4rem);">For the year ahead</h2>
+        <button id="btn-reveal-all" type="button" class="text-xs text-goldsoft underline underline-offset-4 mb-5 cursor-pointer">
+          Reveal all wishes
+        </button>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-left">
+          <button type="button" class="star-card wish-card rounded-2xl p-4 cursor-pointer">
+            <p class="text-[11px] uppercase tracking-[0.2em] text-champagne/70 mb-1">✧ Joy</p>
+            <p class="wish-copy text-sm text-cream/35 blur-[3px] transition-all duration-500">Loudest laughs, softest moments, and the best food on the table.</p>
+          </button>
+          <button type="button" class="star-card wish-card rounded-2xl p-4 cursor-pointer">
+            <p class="text-[11px] uppercase tracking-[0.2em] text-champagne/70 mb-1">✧ Courage</p>
+            <p class="wish-copy text-sm text-cream/35 blur-[3px] transition-all duration-500">Chase what excites you without shrinking yourself for anyone.</p>
+          </button>
+          <button type="button" class="star-card wish-card rounded-2xl p-4 cursor-pointer">
+            <p class="text-[11px] uppercase tracking-[0.2em] text-champagne/70 mb-1">✧ Warmth</p>
+            <p class="wish-copy text-sm text-cream/35 blur-[3px] transition-all duration-500">People around you treating your heart with the care it deserves.</p>
+          </button>
+          <button type="button" class="star-card wish-card rounded-2xl p-4 cursor-pointer">
+            <p class="text-[11px] uppercase tracking-[0.2em] text-champagne/70 mb-1">✧ Late-Night Wins</p>
+            <p class="wish-copy text-sm text-cream/35 blur-[3px] transition-all duration-500">Hard work turning into wins that make you grin at midnight.</p>
+          </button>
+        </div>
+
+        <div class="mt-6 flex items-center justify-center gap-3">
+          <button type="button" data-go="2" class="subtle-btn rounded-full px-5 py-2.5 text-sm cursor-pointer">← Back</button>
+          <button type="button" data-go="4" class="glow-btn rounded-full px-7 py-2.5 text-sm font-semibold cursor-pointer">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage 4: Fortune Lanterns -->
+    <section id="stage-4" class="stage flex-col items-center justify-center w-full max-w-2xl text-center">
+      <div class="glass-card rounded-3xl px-6 py-8 sm:px-10 sm:py-10 w-full">
+        <p class="text-[11px] uppercase tracking-[0.24em] text-champagne/75 mb-2">Fortune Lanterns</p>
+        <h2 class="font-serif text-cream mb-2" style="font-size: clamp(1.75rem, 4vw, 2.4rem);">Pick Your 18th Year Mood</h2>
+        <p class="text-xs sm:text-sm text-champagne/75 mb-6">Tap a lantern to send it floating into the sky.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+          <button type="button" class="lantern-btn star-card rounded-2xl p-4 cursor-pointer" data-fortune="Chaos & Laughs: main-character energy and an extra bite of cake.">
+            <div class="text-2xl mb-1">🏮</div>
+            <p class="text-sm font-medium text-cream">Chaos &amp; Laughs</p>
+          </button>
+          <button type="button" class="lantern-btn star-card rounded-2xl p-4 cursor-pointer" data-fortune="Quiet Wins: peaceful mornings, steady glow, and zero doubt.">
+            <div class="text-2xl mb-1">🏮</div>
+            <p class="text-sm font-medium text-cream">Quiet Wins</p>
+          </button>
+          <button type="button" class="lantern-btn star-card rounded-2xl p-4 cursor-pointer" data-fortune="Big Adventures: new horizons, fearless leaps, and stories to tell.">
+            <div class="text-2xl mb-1">🏮</div>
+            <p class="text-sm font-medium text-cream">Big Adventures</p>
+          </button>
+        </div>
+
+        <p id="fortune-note" class="font-script text-2xl text-goldsoft min-h-[2rem] mb-5"></p>
+
+        <div class="flex items-center justify-center gap-3">
+          <button type="button" data-go="3" class="subtle-btn rounded-full px-5 py-2.5 text-sm cursor-pointer">← Back</button>
+          <button type="button" data-go="5" class="glow-btn rounded-full px-7 py-2.5 text-sm font-semibold cursor-pointer">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage 5: Wax-Sealed Envelope -->
+    <section id="stage-5" class="stage flex-col items-center justify-center w-full max-w-xl text-center">
+      <div class="glass-card rounded-3xl px-6 py-9 sm:px-10 sm:py-11 w-full">
+        <p class="text-[11px] uppercase tracking-[0.24em] text-champagne/75 mb-5">Sealed for DAKU</p>
+
+        <div id="envelope" class="relative mx-auto w-full max-w-sm cursor-pointer select-none mb-7">
+          <div class="relative w-full h-48 rounded-2xl bg-gradient-to-br from-[#35203f]/90 to-[#1f1328]/95 border border-champagne/35 flex flex-col items-center justify-end pb-7">
+            <div class="envelope-flap absolute inset-x-0 top-0 h-28 rounded-t-2xl bg-gradient-to-b from-[#4c2e56] to-[#321e3c] border-b border-champagne/30 z-10" style="clip-path: polygon(0 0, 100% 0, 50% 100%);"></div>
+            <p class="font-script text-2xl text-champagne">To Mridula, my DAKU</p>
+            <span class="text-[10px] uppercase tracking-[0.22em] text-dusty/80 mt-1">Tap the wax seal to open</span>
+            <div class="wax-seal-btn absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-gradient-to-br from-[#c9627b] via-[#9c3a57] to-[#682036] border-2 border-champagne/60 flex items-center justify-center z-20">
+              <span class="font-display font-bold text-xl text-champagne">18</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center gap-3">
+          <button type="button" data-go="4" class="subtle-btn rounded-full px-5 py-2.5 text-sm cursor-pointer">← Back</button>
+          <button type="button" data-go="6" class="glow-btn rounded-full px-7 py-2.5 text-sm font-semibold cursor-pointer">Read Letter →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage 6: The Birthday Letter (100% Verbatim) -->
+    <section id="stage-6" class="stage flex-col items-center justify-center w-full max-w-2xl text-left">
+      <div class="glass-card rounded-3xl px-6 py-7 sm:px-10 sm:py-9 w-full">
+        <div class="flex items-center justify-between border-b border-champagne/20 pb-3 mb-4">
+          <span class="font-script text-2xl text-goldsoft">22 · 12</span>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-champagne/65">A Letter for Your 18th</span>
+        </div>
+
+        <div class="letter-scroll max-h-[50dvh] overflow-y-auto pr-2">
+          <div class="whitespace-pre-line font-serif leading-[1.78] text-cream/95" style="font-size: clamp(1.06rem, 2.5vw, 1.24rem);">🌸 Happy Birthday, my favorite little menace, my DAKU 🌸
+
+It’s wild how much can shift in twelve months, yet somehow the way I feel about you turning a year older hasn’t budged an inch. You still have that effortless way of making things feel lighter just by existing—the rare kind of person who leaves warmth behind without even trying.
+
+Before anything else, I want to be honest with you about something that’s been sitting on my chest: I’m really sorry for how absent I’ve been this year. Somewhere between everything getting chaotic and time moving too fast, I wasn’t there in the moments I should have been. You deserved better check-ins, more of my time, and fewer quiet stretches. That’s on me—not because you meant any less, never that. Even from a distance, you’ve always been someone I quietly root for more than you probably realize.
+
+Now that you’re stepping into your 18th year, I’m wishing you a chapter that feels huge in all the best ways. I hope you chase what excites you without shrinking yourself for anyone. I hope your hard work turns into wins that make you grin at the ceiling at midnight, that you outgrow every fear that used to hold you back, and that the people around you treat your heart with the care it deserves.
+
+Stay sharp, stay impossibly soft, and stay completely yourself—my dearest Mridula, my Gowri Krishna. Go have the loudest laugh, eat the best food on the table, and soak in every second of today (and yeah, grab an extra bite for me too 😤).
+
+No matter how busy the world gets, some people just stay home in your heart. You’re one of them.
+
+Daisuki dayooooo, DAKU baka chan 💗
+
+Have the absolute best 18th birthday 🌸✨</div>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-champagne/20 flex items-center justify-between gap-3">
+          <button type="button" data-go="5" class="subtle-btn rounded-full px-5 py-2.5 text-sm cursor-pointer">← Seal</button>
+          <button type="button" data-go="7" class="glow-btn rounded-full px-7 py-2.5 text-sm font-semibold cursor-pointer">Finale →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage 7: Send a Spark Back Finale -->
+    <section id="stage-7" class="stage flex-col items-center justify-center w-full max-w-xl text-center">
+      <div class="glass-card rounded-3xl px-6 py-9 sm:px-10 sm:py-11 w-full">
+        <div class="text-3xl mb-2">🌸</div>
+        <h2 class="font-serif text-cream mb-1" style="font-size: clamp(1.9rem, 4.5vw, 2.75rem);">Happy 18th, DAKU 🌸</h2>
+        <p class="text-xs uppercase tracking-[0.26em] text-goldsoft mb-4">22 · 12</p>
+        <p class="text-sm text-champagne/80 mb-7">Tap anywhere in the sky to send sakura petals &amp; golden sparks back.</p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" data-go="6" class="subtle-btn rounded-full px-6 py-2.5 text-sm cursor-pointer">Read Again</button>
+          <button id="btn-replay" type="button" class="glow-btn rounded-full px-6 py-2.5 text-sm font-semibold cursor-pointer">Replay ↺</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (() => {
+      // Canvas atmosphere
+      const canvas = document.getElementById('atmosphere-canvas');
+      const ctx = canvas.getContext('2d');
+      let W = 0, H = 0;
+      const resize = () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; };
+      window.addEventListener('resize', resize);
+      resize();
+
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      const stars = Array.from({ length: isMobile ? 55 : 95 }, () => ({
+        x: Math.random() * W, y: Math.random() * H * 0.78,
+        r: Math.random() * 1.4 + 0.35, phase: Math.random() * Math.PI * 2
+      }));
+
+      const petals = Array.from({ length: isMobile ? 16 : 28 }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        s: Math.random() * 6 + 4, vy: Math.random() * 0.8 + 0.35,
+        sway: Math.random() * Math.PI * 2, rot: Math.random() * 6
+      }));
+
+      const sparks = [];
+      function emitSparks(x, y, count = 24) {
+        for (let i = 0; i < count; i++) {
+          sparks.push({
+            x, y,
+            vx: (Math.random() - 0.5) * 5.5,
+            vy: Math.random() * -4.5 - 1,
+            life: 95 + Math.random() * 35,
+            max: 130,
+            color: Math.random() < 0.5 ? '#f8d89c' : '#ffdce5'
+          });
+        }
+      }
+
+      function draw(t) {
+        ctx.clearRect(0, 0, W, H);
+        for (const s of stars) {
+          const a = 0.35 + Math.sin(t * 0.002 + s.phase) * 0.3;
+          ctx.fillStyle = `rgba(255,246,236,${a})`;
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        }
+        for (const p of petals) {
+          p.sway += 0.015; p.y += p.vy; p.x += Math.sin(p.sway) * 0.45; p.rot += 0.02;
+          if (p.y > H + 15) { p.y = -15; p.x = Math.random() * W; }
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = 'rgba(255,220,229,0.62)';
+          ctx.beginPath(); ctx.ellipse(0, 0, p.s * 0.55, p.s * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.08; sp.life -= 1;
+          ctx.globalAlpha = Math.max(0, sp.life / sp.max);
+          ctx.fillStyle = sp.color;
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, 3, 0, Math.PI * 2); ctx.fill();
+          if (sp.life <= 0) sparks.splice(i, 1);
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+
+      // Pose choreography per stage (0..7)
+      const stageMeta = [
+        { caption: '22 · 12 · Midnight → Now', pose: 'Sitting on ledge dangling legs · knees tucked looking up', boyBody: 'translateY(10px)', boyArm: 'translateY(10px)', boyLegs: 'translateY(6px) rotate(6deg)', girlBody: 'translateY(10px)', girlArm: 'translateY(10px)', girlLegs: 'translateY(4px) rotate(-8deg)', lantern: 'translate(0,0)' },
+        { caption: 'Stage 1 · The 18th Candle', pose: 'Cupping warmth near the 18th candle · hands clasped', boyBody: 'translateY(0)', boyArm: 'translate(10px,-8px) rotate(-14deg)', boyLegs: 'translateY(0)', girlBody: 'translateY(0)', girlArm: 'translate(-10px,-8px) rotate(14deg)', lantern: 'translate(0,0)' },
+        { caption: 'Stage 2 · Constellation Connect', pose: 'Pointing upward at constellation · hand by chin in wonder', boyBody: 'translateY(0)', boyArm: 'translate(6px,-38px) rotate(-32deg)', boyLegs: 'translateY(0)', girlBody: 'translateY(0)', girlArm: 'translate(4px,-26px) rotate(-18deg)', lantern: 'translate(0,0)' },
+        { caption: 'Stage 3 · Four Wish Stars', pose: 'Standing relaxed hands in pockets · holding scarf hem', boyBody: 'translateY(0)', boyArm: 'translate(-4px,12px)', boyLegs: 'translateY(0)', girlBody: 'translateY(0)', girlArm: 'translate(16px,-10px)', girlLegs: 'translateY(0)' , lantern: 'translate(0,0)'},
+        { caption: 'Stage 4 · Fortune Lanterns', pose: 'Lifting a sky lantern · reaching up toward lanterns', boyBody: 'translateY(0)', boyArm: 'translate(22px,-48px) rotate(-42deg)', boyLegs: 'translateY(0)', girlBody: 'translateY(0)', girlArm: 'translate(12px,-42px) rotate(-36deg)', lantern: 'translate(-10px,-95px)' },
+        { caption: 'Stage 5 · Wax Seal', pose: 'Leaning on railing arms crossed · calm posture by wax seal', boyBody: 'translate(0,4px)', boyArm: 'translate(-6px,4px)', boyLegs: 'translateY(0)', girlBody: 'translate(0,4px)', girlArm: 'translate(4px,4px)', girlLegs: 'translateY(0)', lantern: 'translate(0,-20px)' },
+        { caption: 'Stage 6 · The Letter', pose: 'Cozy shoulder-to-shoulder sitting during the letter', boyBody: 'translate(16px,12px)', boyArm: 'translate(16px,12px)', boyLegs: 'translate(16px,8px)', girlBody: 'translate(-14px,12px)', girlArm: 'translate(-14px,12px)', girlLegs: 'translate(-14px,8px)', lantern: 'translate(0,-20px)' },
+        { caption: 'Stage 7 · Send a Spark Back', pose: 'Waving spark upward · holding both hands out to catch sparks', boyBody: 'translateY(0)', boyArm: 'translate(12px,-50px) rotate(-45deg)', boyLegs: 'translateY(0)', girlBody: 'translateY(0)', girlArm: 'translate(-14px,-34px) rotate(28deg)', lantern: 'translate(0,-45px)' }
+      ];
+
+      let current = 0;
+      const dots = document.querySelectorAll('.stage-dot');
+      const captionEl = document.getElementById('stage-caption');
+      const poseEl = document.getElementById('pose-caption');
+
+      function applyPose(idx) {
+        const m = stageMeta[idx];
+        document.body.dataset.stage = String(idx);
+        captionEl.textContent = m.caption;
+        poseEl.textContent = m.pose;
+        document.getElementById('boy-body').style.transform = m.boyBody;
+        document.getElementById('boy-arm').style.transform = m.boyArm;
+        document.getElementById('boy-legs').style.transform = m.boyLegs;
+        document.getElementById('girl-body').style.transform = m.girlBody;
+        document.getElementById('girl-arm').style.transform = m.girlArm;
+        document.getElementById('girl-legs').style.transform = m.girlLegs;
+        document.getElementById('svg-lantern').style.transform = m.lantern;
+
+        dots.forEach((d, i) => {
+          d.classList.toggle('bg-champagne', i === idx);
+          d.classList.toggle('scale-125', i === idx);
+          d.classList.toggle('bg-champagne/30', i !== idx);
+        });
+      }
+
+      function goTo(idx) {
+        if (idx < 0 || idx > 7 || idx === current) return;
+        document.getElementById(`stage-${current}`).classList.remove('active');
+        current = idx;
+        document.getElementById(`stage-${current}`).classList.add('active');
+        applyPose(current);
+        if (current === 7) emitSparks(W * 0.5, H * 0.35, 36);
+      }
+
+      dots.forEach((d) => d.addEventListener('click', () => goTo(Number(d.dataset.dot))));
+      document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => goTo(Number(b.dataset.go))));
+
+      // Candle
+      const candleBtn = document.getElementById('candle-btn');
+      const candleHint = document.getElementById('candle-hint');
+      candleBtn.addEventListener('click', () => {
+        candleBtn.querySelectorAll('.candle-flame').forEach((f) => f.classList.add('out'));
+        candleHint.textContent = 'Wish made. ✨';
+        const r = candleBtn.getBoundingClientRect();
+        emitSparks(r.left + r.width / 2, r.top + 24, 34);
+      });
+
+      // Constellation
+      const readout = document.getElementById('constellation-readout');
+      document.querySelectorAll('.const-node').forEach((node) => {
+        node.addEventListener('click', () => {
+          node.classList.add('opened');
+          readout.textContent = node.dataset.trait;
+          const r = node.getBoundingClientRect();
+          emitSparks(r.left + r.width / 2, r.top + r.height / 2, 10);
+        });
+      });
+
+      // Four Wish Stars
+      const wishCards = document.querySelectorAll('.wish-card');
+      function revealWish(card) {
+        card.classList.add('opened');
+        const copy = card.querySelector('.wish-copy');
+        copy.classList.remove('text-cream/35', 'blur-[3px]');
+        copy.classList.add('text-cream');
+      }
+      wishCards.forEach((c) => c.addEventListener('click', () => revealWish(c)));
+      document.getElementById('btn-reveal-all').addEventListener('click', () => wishCards.forEach(revealWish));
+
+      // Fortune Lanterns
+      const fortuneNote = document.getElementById('fortune-note');
+      document.querySelectorAll('.lantern-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btn.classList.add('opened');
+          fortuneNote.textContent = btn.dataset.fortune;
+          const r = btn.getBoundingClientRect();
+          emitSparks(r.left + r.width / 2, r.top + r.height / 2, 18);
+        });
+      });
+
+      // Wax Seal
+      const envelope = document.getElementById('envelope');
+      envelope.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        envelope.classList.add('envelope-open');
+        const r = envelope.getBoundingClientRect();
+        emitSparks(r.left + r.width / 2, r.top + r.height / 2, 24);
+        setTimeout(() => goTo(6), 750);
+      });
+
+      // Finale tap-to-release
+      document.addEventListener('click', (e) => {
+        if (current === 7 && !e.target.closest('button')) emitSparks(e.clientX, e.clientY, 18);
+      });
+
+      // Replay
+      document.getElementById('btn-replay').addEventListener('click', () => {
+        candleBtn.querySelectorAll('.candle-flame').forEach((f) => f.classList.remove('out'));
+        candleHint.textContent = 'Tap the 18 candles to blow them out.';
+        document.querySelectorAll('.const-node, .wish-card, .lantern-btn').forEach((el) => el.classList.remove('opened'));
+        wishCards.forEach((c) => {
+          const copy = c.querySelector('.wish-copy');
+          copy.classList.add('text-cream/35', 'blur-[3px]');
+          copy.classList.remove('text-cream');
+        });
+        readout.textContent = '';
+        fortuneNote.textContent = '';
+        envelope.classList.remove('envelope-open');
+        goTo(0);
+      });
+
+      applyPose(0);
+    })();
+  </script>
+</body>
+</html>
